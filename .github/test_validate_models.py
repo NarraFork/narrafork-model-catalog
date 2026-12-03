@@ -172,6 +172,42 @@ class CatalogRegressionTests(unittest.TestCase):
                     self.assertGreater(info[key + "_peak"], info[key + "_off_peak"])
                     self.assertEqual(info[key + "_off_peak"], info["off_peak_pricing"][key])
 
+    def test_neon_reference_prices_use_official_usd_per_token_rates(self):
+        card = self.model("gemini-4-neon")
+        info = card["metadata"]
+        expected = {
+            "input_cost_per_token": 3e-6,
+            "output_cost_per_token": 15e-6,
+            "output_cost_per_reasoning_token": 15e-6,
+            "cache_read_input_token_cost": 0.15e-6,
+            "input_cost_per_token_batches": 1.5e-6,
+            "output_cost_per_token_batches": 7.5e-6,
+            "cache_read_input_token_cost_batches": 0.15e-6,
+            "input_cost_per_token_flex": 1.5e-6,
+            "output_cost_per_token_flex": 7.5e-6,
+            "cache_read_input_token_cost_flex": 0.075e-6,
+            "input_cost_per_token_priority": 5.4e-6,
+            "output_cost_per_token_priority": 27e-6,
+            "cache_read_input_token_cost_priority": 0.27e-6,
+        }
+        self.assertEqual(card["status"], "unverified")
+        for key, value in expected.items():
+            with self.subTest(field=key):
+                self.assertEqual(info[key], value)
+        source = "https://ai.google.dev/gemini-api/docs/pricing#gemini-4-neon"
+        self.assertEqual(info["source"], source)
+        self.assertTrue(any(item["url"] == source for item in card["sources"]))
+        # Cache writes are free until 2027-01-01; do not install the future
+        # $3.75/MTok price as an unconditional current rate.
+        self.assertFalse(any(key.startswith("cache_creation_input_token_cost") for key in info))
+        self.assertNotIn("long_context_input_token_threshold", info)
+        self.assertEqual(len(card["variants"]), 5)
+        for variant in card["variants"]:
+            effective = {**info, **variant["metadata"]}
+            for key, value in expected.items():
+                with self.subTest(variant=variant["id"], field=key):
+                    self.assertEqual(effective[key], value)
+
     def test_gpt62_native_cards_have_sourced_limits_and_distinct_prices(self):
         for suffix, input_price, cached_price, output_price in (
             ("astra", 8e-6, 4e-7, 40e-6),
