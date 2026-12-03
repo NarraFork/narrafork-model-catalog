@@ -182,7 +182,7 @@ class CatalogRegressionTests(unittest.TestCase):
             "cache_read_input_token_cost": 0.15e-6,
             "input_cost_per_token_batches": 1.5e-6,
             "output_cost_per_token_batches": 7.5e-6,
-            "cache_read_input_token_cost_batches": 0.15e-6,
+            "cache_read_input_token_cost_batches": 0.075e-6,
             "input_cost_per_token_flex": 1.5e-6,
             "output_cost_per_token_flex": 7.5e-6,
             "cache_read_input_token_cost_flex": 0.075e-6,
@@ -197,8 +197,8 @@ class CatalogRegressionTests(unittest.TestCase):
         source = "https://ai.google.dev/gemini-api/docs/pricing#gemini-4-neon"
         self.assertEqual(info["source"], source)
         self.assertTrue(any(item["url"] == source for item in card["sources"]))
-        # Cache writes are free until 2027-01-01; do not install the future
-        # $3.75/MTok price as an unconditional current rate.
+        # The official table lists implicit cache reads, but explicit context
+        # caching is unsupported; do not invent a cache-write token price.
         self.assertFalse(any(key.startswith("cache_creation_input_token_cost") for key in info))
         self.assertNotIn("long_context_input_token_threshold", info)
         self.assertEqual(len(card["variants"]), 5)
