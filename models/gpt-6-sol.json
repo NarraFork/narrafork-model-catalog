@@ -14,7 +14,7 @@
     "cache_creation_input_token_cost_batches": 1.25e-06,
     "cache_creation_input_token_cost_flex": 1.25e-06,
     "cache_creation_input_token_cost_priority": 5e-06,
-    "cache_read_input_token_cost": 2e-07,
+    "cache_read_input_token_cost": 1e-07,
     "cache_read_input_token_cost_batches": 1e-07,
     "cache_read_input_token_cost_flex": 1e-07,
     "cache_read_input_token_cost_priority": 4e-07,
